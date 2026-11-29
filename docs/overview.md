@@ -1,69 +1,69 @@
 # Nova Zombie Simulator - Project Overview
 
 ## Project Description
-Nova Zombie Simulator is a browser-based zombie survival game where players control a zombie character with the objective of converting humans to zombies while avoiding hostile entities like doctors and military personnel. The game features real-time physics, collision detection, and increasing difficulty as players progress through rounds.
 
-## Web Framework
-This project uses **Vite** as the build tool and development server, providing fast development builds and optimized production bundles. Vite handles ES module bundling and serves the application during development.
+Browser game where the player is a zombie. Bite humans to turn them into zombies; clear every human to finish the round. Soldiers shoot zombies (and the player), doctors heal zombies back into humans. Each round adds more humans and soldiers.
 
-## Key JavaScript Libraries
+## Stack
 
-### p5.js (v1.10.0)
-- **Purpose**: Primary graphics rendering and canvas management
-- **Functionality**: Handles all visual rendering, animation loops, canvas creation, and basic game loop management
-- **Role in Game**: Renders all game entities, manages the main game loop, handles user input, and provides drawing utilities for sprites and text
-
-### p5.play (v3.22.11)
-- **Purpose**: Game physics and sprite management
-- **Functionality**: Provides sprite-based collision detection, physics simulation, and entity management
-- **Role in Game**: Manages collisions between zombies/humans/soldiers/doctors, handles sprite movement and positioning, and provides touch detection for game interactions
-
-### planck (v1.0.2)  
-- **Purpose**: Advanced physics engine
-- **Functionality**: Provides robust 2D physics simulation capabilities
-- **Role in Game**: Works alongside p5.play to handle complex physics interactions and movement calculations
-
-### p5js-wrapper (v1.2.3)
-- **Purpose**: Enhanced p5.js functionality and sound management
-- **Functionality**: Extends p5.js with additional utilities and provides sound loading/playback capabilities
-- **Role in Game**: Manages game audio including bite sounds, gunshots, screams, and background music
+- **Vite** (v2) - dev server and production build. `vite.config.js` sets the GitHub Pages base path (`DEPLOY_ENV=GH_PAGES`), includes `.wav` assets, and injects `__APP_VERSION__` from `package.json`.
+- **q5** (v4.7) - p5-compatible canvas/rendering library, used in instance mode (`new Q5(p => {...})`). Also provides image, font, and sound loading (`loadImage`, `loadFont`, `loadSound`).
+- **q5play** (v4.3) - sprites, groups, physics stepping, overlap detection, and keyboard input (`p.kb`). Replaced p5.js + p5play + planck + p5js-wrapper; see `docs/plans/04.q5play-migration.md`.
+- **gh-pages** - publishes `dist/` on `npm run deploy` (after `scripts/bump-version.js` bumps the version).
 
 ## Core Files
 
-### `/src/nova-zombie-simulator.js`
-Main game controller and entry point. Manages game states (attract, playing, paused, game over), handles the main game loop, coordinates all game entities, manages scoring and level progression, and handles user input and audio.
+### `src/nova-zombie-simulator.js`
 
-### `/src/nova.mobile.js`
-Base class for all moving entities. Provides common movement functionality using Perlin noise for realistic movement patterns, sprite initialization, and basic collision detection framework.
+Entry point and the only "engine". Holds all mutable state in one `params` object (score, level, lives, spawn limits, a q5play `Group` per entity type, and parallel entity lists). Loads assets in `preload`, creates the 600x600 canvas and groups in `setup`, registers the group `overlaps()` callbacks, and runs the mode state machine (`ATTRACT`, `PLAYING`, `PAUSED`, `ROUND_OVER`, `GAME_OVER`, `HELP`) in `draw`. Pausing stops physics with `p.world.autoStep = false`. Also draws the title, help, score, and version screens.
 
-### `/src/nova.player.js`
-Player character implementation extending Mobile. Handles zombie player movement via arrow keys, manages player lives and invulnerability states, and implements sprite switching between normal and invulnerable states.
+### `src/nova.mobile.js`
 
-### `/src/nova.human.js`
-Human NPC implementation. Manages human behavior including fleeing from zombies and the player, implements conversion to zombie when caught, and handles removal from the game world.
+`Mobile` base class. Creates a kinematic sprite in the given group, wanders with Perlin noise by setting `sprite.vel`, offers `steerToward`/`steerAway` nudges for AI, wraps around screen edges, and syncs entity `x`/`y` from the sprite in `display()` (the sprite owns the position).
 
-### `/src/nova.zombie.js`
-AI zombie implementation. Controls zombie behavior including pursuing humans and avoiding hostile entities, manages zombie lifecycle including death and removal, and implements pack behavior for zombie groups.
+### `src/nova.player.js`
 
-### `/src/nova.soldier.js`
-Hostile military NPC. Implements aggressive behavior targeting zombies and the player, manages shooting mechanics and collision detection, and provides increasing difficulty as the primary threat to the player.
+Player zombie. Arrow keys set velocity directly. Tracks lives; `killed()` costs a life and grants 2 seconds of invulnerability with a different sprite image.
 
-### `/src/nova.doctor.js`
-Support NPC that heals zombies back to humans. Implements healing mechanics with cooldown periods, manages conversion of zombies back to humans, and provides strategic gameplay complexity.
+### `src/nova.human.js`
 
-### `/index.html`
-Main HTML entry point that loads the game and required stylesheets.
+Wanders and flees nearby (< 50px) living zombies and the player.
 
-### `/css/style.css`
-Game styling and layout definitions.
+### `src/nova.zombie.js`
 
-### `/vite.config.js`
-Vite build configuration with GitHub Pages deployment settings and asset handling for audio files.
+AI zombie. Avoids nearby soldiers and doctors (< 50px), chases humans within 100px. `kill()` turns it into a stationary tombstone that stays until the round resets.
 
-## Game Mechanics
-- **Objective**: Convert all humans to zombies to advance to the next round
-- **Controls**: Arrow keys for movement
-- **Threats**: Soldiers (shoot zombies), Doctors (heal zombies back to humans)
-- **Lives System**: Player has multiple lives with brief invulnerability after being shot
-- **Progression**: Increasing numbers of enemies and humans with each round
-- **Audio**: Sound effects for bites, gunshots, healing, and ambient music
+### `src/nova.soldier.js`
+
+Chases the player within 200px, otherwise the first living zombie within 200px. "Shooting" is contact: overlap kills a zombie or costs the player a life.
+
+### `src/nova.doctor.js`
+
+Chases living zombies within 100px. On contact, heals the zombie back into a human, then waits 3 seconds before moving again.
+
+### `index.html`, `css/style.css`
+
+Page shell and styling. The canvas and Start button sit in a `#game-container` div created in `setup`.
+
+## Interactions
+
+All registered once as group-level `overlaps()` callbacks:
+
+| Overlap | Result |
+| --- | --- |
+| Player + human | Human becomes zombie, score +1 |
+| Player + soldier | Player loses a life (unless invulnerable) |
+| Zombie + human | Human becomes zombie (no score) |
+| Soldier + zombie | Zombie becomes tombstone |
+| Doctor + zombie | Zombie becomes human, doctor waits 3s |
+
+A transformation deletes the old sprite and creates the new entity at the same position in the other group and list.
+
+## Game Flow
+
+- **Start**: click the canvas on the attract screen or press the Start button. After game over the game currently restarts on the next frame, with no input needed (bug nova-zombie-simulator-bbx; meant to wait for a key).
+- **Controls**: arrow keys move; `p` or space pauses; `h` toggles help over any mode.
+- **Round over**: no humans left. Bell, 1 second pause, then `resetLevel()` clears all groups and respawns humans, soldiers, and doctors (the player stays).
+- **Difficulty**: every even round adds one soldier and two humans.
+- **Game over**: lives reach 0.
+- **Audio**: bite, nom, gunshot, scream, heal, bell, and a looping background track.
