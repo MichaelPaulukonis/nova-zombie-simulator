@@ -36,3 +36,14 @@ node_modules/
 *.db
 .beads-credential-key
 .beads/proxieddb/
+.beads/interactions.jsonl
+
+# SpecStory session history (local AI-coding transcripts)
+.specstory/
+
+# Task Master AI (superseded by beads for issue tracking)
+.taskmaster/
+.mcp.json
+.github/instructions/
+.claude/commands/tm/
+.beads.gate.lock
