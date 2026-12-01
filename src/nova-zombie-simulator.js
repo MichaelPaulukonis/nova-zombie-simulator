@@ -110,7 +110,22 @@ new Q5(p => {
       params.soldierLimit++
       params.humanLimit += 2
     }
-    params.mode = gameMode.PLAYING
+  }
+
+  // Physics only runs while PLAYING, so overlays (pause, help, round/game
+  // over) freeze the board instead of letting it play on underneath.
+  // Sprites are only drawn in modes that show the board: q5play draws them
+  // after p.draw(), on top of any overlay text. Toggling allSprites.autoDraw
+  // instead of each sprite's `visible` matters for soldiers: they're plain
+  // shape sprites (no image), and q5play only rebuilds its shape draw list
+  // during a physics step - with physics frozen, hidden soldiers kept
+  // drawing from the stale list.
+  const BOARD_MODES = [gameMode.PLAYING, gameMode.ROUND_OVER, gameMode.GAME_OVER]
+
+  function setMode (mode) {
+    params.mode = mode
+    p.world.autoStep = mode === gameMode.PLAYING
+    p.allSprites.autoDraw = BOARD_MODES.includes(mode)
   }
 
   function startGame () {
@@ -138,7 +153,7 @@ new Q5(p => {
       sound.gunshot.play()
     })
 
-    params.mode = gameMode.PLAYING
+    setMode(gameMode.PLAYING)
     if (sound.thing) {
       sound.thing.setVolume(1.0)
       sound.thing.loop = true
@@ -170,7 +185,7 @@ new Q5(p => {
     params.player.display() // needed until x/y directly references sprite
 
     if (params.player.lives <= 0) {
-      params.mode = gameMode.GAME_OVER
+      setMode(gameMode.GAME_OVER)
       params.gameOverAt = p.millis()
       sound.scream.play()
       return
@@ -203,10 +218,14 @@ new Q5(p => {
     // Check for new round
     // TODO: pause briefly and say something?
     if (params.humanList.length === 0) {
-      params.mode = gameMode.ROUND_OVER
+      setMode(gameMode.ROUND_OVER)
       sound.bell.play()
       await sleep(1000)
       resetLevel()
+      // help opened during the round-over pause: stay in help, resume into
+      // the new round when it closes
+      if (params.mode === gameMode.HELP) params.previousMode = gameMode.PLAYING
+      else setMode(gameMode.PLAYING)
     }
 
     displayScore()
@@ -285,11 +304,10 @@ new Q5(p => {
       else if (params.mode === gameMode.PAUSED) unpauseGame()
     } else if (p.kb.presses('h')) {
       if (params.mode === gameMode.HELP) {
-        params.mode = params.previousMode
-        removeHelp()
+        setMode(params.previousMode)
       } else {
         params.previousMode = params.mode
-        params.mode = gameMode.HELP
+        setMode(gameMode.HELP)
       }
     } else if (import.meta.env.DEV && p.kb.presses('l')) {
       params.debugSight = !params.debugSight
@@ -314,30 +332,12 @@ new Q5(p => {
     params.player = {}
     if (sound.thing) sound.thing.stop()
     demo = null
-    params.mode = gameMode.ATTRACT
+    setMode(gameMode.ATTRACT)
   }
 
-  const pauseGame = () => {
-    params.mode = gameMode.PAUSED
-    p.world.autoStep = false
-  }
+  const pauseGame = () => setMode(gameMode.PAUSED)
 
-  const unpauseGame = () => {
-    params.mode = gameMode.PLAYING
-    p.world.autoStep = true
-  }
-
-  const hideGameObjects = () => {
-    [params.humanList, params.zombieList, params.doctorList, params.soldierList]
-      .forEach(list => list.forEach(o => (o.sprite.visible = false)))
-    if (params.player.sprite) params.player.sprite.visible = false
-  }
-
-  const showGameObjects = () => {
-    [params.humanList, params.zombieList, params.doctorList, params.soldierList]
-      .forEach(list => list.forEach(o => (o.sprite.visible = true)))
-    if (params.player.sprite) params.player.sprite.visible = true
-  }
+  const unpauseGame = () => setMode(gameMode.PLAYING)
 
   // TODO: move every entity to an image sprite sheet, like the player already
   // is - would let icons share one draw path instead of the icon/image split
@@ -394,8 +394,6 @@ new Q5(p => {
   }
 
   const displayHelp = () => {
-    hideGameObjects()
-
     p.clear()
     p.background(0)
 
@@ -448,10 +446,6 @@ new Q5(p => {
     p.text(`v${__APP_VERSION__}`, p.width - 10, p.height - 10)
 
     p.textFont(emojiFont)
-  }
-
-  const removeHelp = () => {
-    showGameObjects()
   }
 
   p.draw = () => {

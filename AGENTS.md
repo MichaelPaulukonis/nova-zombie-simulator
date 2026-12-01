@@ -30,7 +30,7 @@ Single q5 sketch, `new Q5(p => {...})` instance mode, entry `src/nova-zombie-sim
 
 **Transformation, not state flags**: human to zombie, zombie healed to human, etc. = delete old sprite, `new` the other class at same x/y in the other group, splice old list, push new list.
 
-**Modes**: `gameMode` string enum (`ATTRACT`, `PLAYING`, `PAUSED`, `ROUND_OVER`, `GAME_OVER`, `HELP`) drives an if-chain in `p.draw()`. `params.previousMode` lets `HELP` overlay any state and restore on exit. Static screens redraw every frame (there is no dirty flag).
+**Modes**: `gameMode` string enum (`ATTRACT`, `PLAYING`, `PAUSED`, `ROUND_OVER`, `GAME_OVER`, `HELP`) drives an if-chain in `p.draw()`. `params.previousMode` lets `HELP` overlay any state and restore on exit. Change modes only via `setMode()` - it also freezes physics and hides sprites outside play. Static screens redraw every frame (there is no dirty flag).
 
 **Rounds**: `resetLevel()` calls `group.deleteAll()` (not `removeAll()`, which leaks sprites), respawns humans/soldiers/doctors (not the player), increments `level`; every even level raises `soldierLimit`/`humanLimit`. `startGame()` also resets score/level and recreates the player. Round-over does `await sleep(1000)` before `resetLevel()` - async in the draw path is intentional.
 

@@ -15,7 +15,7 @@ Browser game where the player is a zombie. Bite humans to turn them into zombies
 
 ### `src/nova-zombie-simulator.js`
 
-Entry point and the only "engine". Holds all mutable state in one `params` object (score, level, lives, spawn limits, a q5play `Group` per entity type, and parallel entity lists). Loads assets in `preload`, creates the 600x600 canvas and groups in `setup`, registers the group `overlaps()` callbacks, and runs the mode state machine (`ATTRACT`, `PLAYING`, `PAUSED`, `ROUND_OVER`, `GAME_OVER`, `HELP`) in `draw`. Pausing stops physics with `p.world.autoStep = false`. Also draws the title, help, score, and version screens.
+Entry point and the only "engine". Holds all mutable state in one `params` object (score, level, lives, spawn limits, a q5play `Group` per entity type, and parallel entity lists). Loads assets in `preload`, creates the 600x600 canvas and groups in `setup`, registers the group `overlaps()` callbacks, and runs the mode state machine (`ATTRACT`, `PLAYING`, `PAUSED`, `ROUND_OVER`, `GAME_OVER`, `HELP`) in `draw`. All mode changes go through `setMode()`: physics (`p.world.autoStep`) only runs in `PLAYING`, and sprites (`p.allSprites.autoDraw`) are only drawn in `PLAYING`, `ROUND_OVER`, and `GAME_OVER`, so pause and help freeze the board and hide it behind their text. Don't hide sprites with per-sprite `visible` while physics is frozen: q5play rebuilds the draw list for shape-only sprites (soldiers) only during a physics step. Also draws the title, help, score, and version screens.
 
 ### `src/nova.mobile.js`
 
