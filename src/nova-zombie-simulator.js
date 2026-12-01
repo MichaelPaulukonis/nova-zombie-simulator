@@ -311,54 +311,110 @@ new Q5(p => {
   // TODO: move every entity to an image sprite sheet, like the player already
   // is - would let icons share one draw path instead of the icon/image split
   // below.
-  const helpRows = [
-    { icon: '😃', text: 'Human: tasty!' },
-    { icon: '✭', text: 'Soldier: beware!' },
-    { icon: '🤢', text: 'Zombie: your babies! (you can ignore them now)' },
-    { icon: '⛑', text: 'Doctor: No worries, but heals zombies back to life' },
-    { image: () => images.player.normal, text: 'Player: Move with arrow keys, bite humans, avoid soldiers' },
-    { image: () => images.player.invuln, text: 'Player: after being shot and returning to un-life,\nyou are briefly invulnerable' }
+  // Icon kinds: `icon` = emoji text, `image` = loaded image, `soldier` =
+  // drawn to match the in-game soldier sprite (olive circle, yellow star).
+  const helpCast = [
+    { icon: '😃', name: 'Human', text: 'tasty! Bite them all to clear the round' },
+    { icon: '🤢', name: 'Zombie', text: 'your babies! They hunt humans on their own' },
+    { soldier: true, name: 'Soldier', text: 'beware! Touch one and you lose a life' },
+    { icon: '⛑', name: 'Doctor', text: 'heals zombies back into humans, then rests' },
+    { icon: '🪦', name: 'Tombstone', text: 'a zombie the soldiers got' },
+    { image: () => images.player.normal, name: 'You', text: '3 lives. Bite humans, dodge soldiers' },
+    { image: () => images.player.invuln, name: 'Hit!', text: 'invulnerable for 2 seconds' }
   ]
+
+  const helpRules = [
+    'Clear every human to finish the round',
+    'Every 2nd round: +1 soldier, +2 humans',
+    'Zombies you make keep converting humans for you'
+  ]
+
+  const helpKeys = [
+    'Arrows: move    P / Space: pause    H: help',
+    'Enter or click: play again after game over'
+  ]
+
+  const helpHeading = (label, y) => {
+    p.textAlign(p.LEFT, p.CENTER)
+    p.textFont(displayFont)
+    p.textSize(16)
+    p.fill(230, 200, 60)
+    p.text(label, 40, y)
+  }
+
+  const helpIcon = (row, x, y) => {
+    if (row.image) {
+      p.imageMode(p.CENTER)
+      p.image(row.image(), x, y, 24, 24)
+    } else if (row.soldier) {
+      p.fill('olive')
+      p.circle(x, y, 22)
+      p.fill('yellow')
+      p.textAlign(p.CENTER, p.CENTER)
+      p.textFont(emojiFont)
+      p.textSize(16)
+      p.text('✭', x, y + 1)
+    } else {
+      p.textAlign(p.CENTER, p.CENTER)
+      p.textFont(emojiFont)
+      p.textSize(22)
+      p.text(row.icon, x, y)
+    }
+  }
 
   const displayHelp = () => {
     hideGameObjects()
 
     p.clear()
-    p.background(220)
-    p.fill(0)
+    p.background(0)
 
-    const iconX = 70
-    const textX = 100
-    const rowHeight = 30
-    let y = 100
+    p.textAlign(p.CENTER, p.CENTER)
+    p.textFont(displayFont)
+    p.textSize(32)
+    p.fill(120, 220, 60)
+    p.text('How to Play', p.width / 2, 45)
 
-    for (const row of helpRows) {
-      // both icon types share the same (x, y) center so rows line up
-      // regardless of whether the icon is emoji text or an image
-      if (row.image) {
-        p.imageMode(p.CENTER)
-        p.image(row.image(), iconX, y, 32, 32)
-      } else {
-        p.textAlign(p.CENTER, p.CENTER)
-        p.textSize(32)
-        p.textFont(emojiFont)
-        p.text(row.icon, iconX, y)
-      }
-
+    let y = 95
+    helpHeading('The Cast', y)
+    y += 28
+    for (const row of helpCast) {
+      p.fill(255)
+      helpIcon(row, 60, y)
       p.textAlign(p.LEFT, p.CENTER)
-      p.textSize(16)
       p.textFont(displayFont)
-      p.text(row.text, textX, y)
-
-      y += rowHeight
+      p.textSize(14)
+      p.fill(120, 220, 60)
+      p.text(row.name, 85, y)
+      p.fill(255)
+      p.text(row.text, 185, y)
+      y += 28
     }
 
-    p.textAlign(p.LEFT, p.CENTER)
+    y += 20
+    helpHeading('Rules', y)
     p.textSize(14)
-    p.textFont(displayFont)
-    p.fill(100)
-    p.text(`Version: v${__APP_VERSION__}`, textX, y + 10)
-    p.fill(0)
+    p.fill(255)
+    for (const line of helpRules) {
+      y += 22
+      p.text('- ' + line, 50, y)
+    }
+
+    y += 42
+    helpHeading('Keys', y)
+    p.textSize(14)
+    p.fill(255)
+    for (const line of helpKeys) {
+      y += 22
+      p.text(line, 50, y)
+    }
+
+    p.textSize(14)
+    p.fill(150)
+    p.textAlign(p.CENTER, p.BOTTOM)
+    p.text('Press H to return', p.width / 2, p.height - 15)
+    p.textAlign(p.RIGHT, p.BOTTOM)
+    p.textSize(12)
+    p.text(`v${__APP_VERSION__}`, p.width - 10, p.height - 10)
 
     p.textFont(emojiFont)
   }
