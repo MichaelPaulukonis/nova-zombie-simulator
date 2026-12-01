@@ -61,6 +61,7 @@ new Q5(p => {
   let params = {
     mode: gameMode.ATTRACT,
     previousMode: gameMode.ATTRACT,
+    debugSight: false,
     gameOverAt: 0,
     score: 0,
     level: 0,
@@ -185,9 +186,13 @@ new Q5(p => {
       zombie.display()
     }
 
+    // every entity group blocks soldiers' line of sight (decision-los-blockers);
+    // the player's sprite is standalone, so it never blocks
+    const blockerGroups = [params.zombies, params.humans, params.doctors, params.soldiers]
     for (let soldier of params.soldierList) {
-      soldier.move(params.player, params.zombieList)
+      soldier.move(params.player, params.zombieList, blockerGroups)
       soldier.display()
+      if (params.debugSight) soldier.drawSight()
     }
 
     for (let doctor of params.doctorList) {
@@ -286,6 +291,8 @@ new Q5(p => {
         params.previousMode = params.mode
         params.mode = gameMode.HELP
       }
+    } else if (import.meta.env.DEV && p.kb.presses('l')) {
+      params.debugSight = !params.debugSight
     } else if (params.mode === gameMode.GAME_OVER && p.kb.presses('enter')) {
       startGame()
     }
