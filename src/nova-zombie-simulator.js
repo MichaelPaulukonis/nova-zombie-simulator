@@ -61,6 +61,7 @@ new Q5(p => {
   let params = {
     mode: gameMode.ATTRACT,
     previousMode: gameMode.ATTRACT,
+    gameOverAt: 0,
     score: 0,
     level: 0,
     livesMax: 3,
@@ -169,6 +170,7 @@ new Q5(p => {
 
     if (params.player.lives <= 0) {
       params.mode = gameMode.GAME_OVER
+      params.gameOverAt = p.millis()
       sound.scream.play()
       return
     }
@@ -287,6 +289,25 @@ new Q5(p => {
     } else if (params.mode === gameMode.GAME_OVER && p.kb.presses('enter')) {
       startGame()
     }
+  }
+
+  // Idle on the game-over screen long enough and the title/demo comes back.
+  // Clear the board first: q5play draws every live sprite after p.draw(),
+  // so leftover entities would render on top of the title screen.
+  const ATTRACT_AFTER_GAME_OVER_MS = 15000
+
+  const returnToAttract = () => {
+    [params.humans, params.zombies, params.doctors, params.soldiers]
+      .forEach(group => group.deleteAll())
+    params.humanList = []
+    params.zombieList = []
+    params.soldierList = []
+    params.doctorList = []
+    if (params.player.sprite) params.player.sprite.delete()
+    params.player = {}
+    if (sound.thing) sound.thing.stop()
+    demo = null
+    params.mode = gameMode.ATTRACT
   }
 
   const pauseGame = () => {
@@ -472,6 +493,7 @@ new Q5(p => {
       p.textSize(20)
       p.text('Click or press Enter to play again', p.width / 2, p.height / 2 + 50)
       p.textFont(emojiFont)
+      if (p.millis() - params.gameOverAt > ATTRACT_AFTER_GAME_OVER_MS) returnToAttract()
       return
     }
     if (params.mode === gameMode.HELP) {
