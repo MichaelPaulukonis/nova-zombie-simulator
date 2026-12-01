@@ -8,7 +8,7 @@ Browser game where the player is a zombie. Bite humans to turn them into zombies
 
 - **Vite** (v2) - dev server and production build. `vite.config.js` sets the GitHub Pages base path (`DEPLOY_ENV=GH_PAGES`), includes `.wav` assets, and injects `__APP_VERSION__` from `package.json`.
 - **q5** (v4.7) - p5-compatible canvas/rendering library, used in instance mode (`new Q5(p => {...})`). Also provides image, font, and sound loading (`loadImage`, `loadFont`, `loadSound`).
-- **q5play** (v4.3) - sprites, groups, physics stepping, overlap detection, and keyboard input (`p.kb`). Replaced p5.js + p5play + planck + p5js-wrapper; see `docs/plans/04.q5play-migration.md`.
+- **q5play** (v4.3) - sprites, groups, physics stepping, overlap detection, and keyboard input (`p.kb`). Replaced p5.js + p5play + planck + p5js-wrapper; see `docs/plans/04.q5play-migration.md`. Physics is Box2D from the `box2d3-wasm` package, pinned via an import map in `index.html` and copied into `public/box2d3/` by the `copy-box2d` script (otherwise q5play loads an unpinned CDN build that can break; see README).
 - **gh-pages** - publishes `dist/` on `npm run deploy` (after `scripts/bump-version.js` bumps the version).
 
 ## Core Files
@@ -61,7 +61,7 @@ A transformation deletes the old sprite and creates the new entity at the same p
 
 ## Game Flow
 
-- **Start**: click the canvas on the attract screen or press the Start button. After game over the game currently restarts on the next frame, with no input needed (bug nova-zombie-simulator-bbx; meant to wait for a key).
+- **Start**: click the canvas on the attract screen or press the Start button. After game over, click the canvas or press Enter to play again (the Start button also works at any time).
 - **Controls**: arrow keys move; `p` or space pauses; `h` toggles help over any mode.
 - **Round over**: no humans left. Bell, 1 second pause, then `resetLevel()` clears all groups and respawns humans, soldiers, and doctors (the player stays).
 - **Difficulty**: every even round adds one soldier and two humans.
