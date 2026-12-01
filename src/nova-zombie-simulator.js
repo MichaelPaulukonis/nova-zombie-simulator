@@ -62,6 +62,8 @@ new Q5(p => {
     mode: gameMode.ATTRACT,
     previousMode: gameMode.ATTRACT,
     debugSight: false,
+    pauseSnapshot: null,
+    pauseRequested: false,
     gameOverAt: 0,
     score: 0,
     level: 0,
@@ -126,6 +128,7 @@ new Q5(p => {
     params.mode = mode
     p.world.autoStep = mode === gameMode.PLAYING
     p.allSprites.autoDraw = BOARD_MODES.includes(mode)
+    if (mode === gameMode.PLAYING) params.pauseSnapshot = null
   }
 
   function startGame () {
@@ -252,6 +255,8 @@ new Q5(p => {
     // p.textFont(font);
     p.textFont(emojiFont)
 
+    Q5.addHook('postdraw', finishPause)
+
     params.humans = new p.Group()
     params.zombies = new p.Group()
     params.doctors = new p.Group()
@@ -335,7 +340,23 @@ new Q5(p => {
     setMode(gameMode.ATTRACT)
   }
 
-  const pauseGame = () => setMode(gameMode.PAUSED)
+  // Pause shows a snapshot of the last game frame under its text instead of
+  // live sprites (q5play would draw those on top of the text). The canvas is
+  // already cleared when p.draw() starts and sprites are drawn after it, so
+  // the only point a full frame exists is q5's postdraw hook (registered in
+  // setup, after q5play's own). Request the pause here; the hook captures
+  // the finished frame and switches mode.
+  const pauseGame = () => {
+    params.pauseRequested = true
+  }
+
+  const finishPause = () => {
+    if (!params.pauseRequested) return
+    params.pauseRequested = false
+    if (params.mode !== gameMode.PLAYING) return
+    params.pauseSnapshot = p.get()
+    setMode(gameMode.PAUSED)
+  }
 
   const unpauseGame = () => setMode(gameMode.PLAYING)
 
@@ -470,8 +491,11 @@ new Q5(p => {
       return
     }
     if (params.mode === gameMode.PAUSED) {
-      p.background(220)
-      displayScore()
+      // frozen frame captured by pauseGame(), score included
+      p.push()
+      p.imageMode(p.CORNER) // help screen leaves imageMode at CENTER
+      p.image(params.pauseSnapshot, 0, 0, p.width, p.height)
+      p.pop()
       p.background(0, 50)
       p.fill(255)
       p.textSize(32)
