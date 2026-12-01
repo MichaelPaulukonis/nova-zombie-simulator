@@ -2,7 +2,10 @@
   "name": "nova-zombie-simulator",
   "version": "0.4.0",
   "scripts": {
+    "copy-box2d": "rm -rf public/box2d3 && mkdir -p public/box2d3 && cp -rf node_modules/box2d3-wasm/build/dist/es/entry.mjs node_modules/box2d3-wasm/build/dist/es/compat node_modules/box2d3-wasm/build/dist/es/deluxe public/box2d3/",
+    "predev": "npm run copy-box2d",
     "dev": "vite",
+    "prebuild": "npm run copy-box2d",
     "build": "vite build",
     "preview": "vite preview",
     "predeploy": "node scripts/bump-version.js && DEPLOY_ENV=GH_PAGES npm run build",

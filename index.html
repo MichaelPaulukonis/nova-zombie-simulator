@@ -6,6 +6,16 @@
     <link rel="stylesheet" href="/css/style.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Nova Zombie Simulator</title>
+    <!--
+      Pin Box2D to the box2d3-wasm version in package-lock. q5play calls
+      import.meta.resolve('box2d3-wasm'); without this map the browser can't
+      resolve the bare name and q5play falls back to the unpinned
+      q5play.org CDN build, which can drift out of sync with q5play.
+      public/box2d3/ is filled by the copy-box2d script (predev/prebuild).
+    -->
+    <script type="importmap">
+      { "imports": { "box2d3-wasm": "./box2d3/entry.mjs" } }
+    </script>
   </head>
   <body>
     <script type="module" src="/src/nova-zombie-simulator.js"></script>

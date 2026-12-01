@@ -47,3 +47,6 @@ node_modules/
 .github/instructions/
 .claude/commands/tm/
 .beads.gate.lock
+
+# Copied from node_modules/box2d3-wasm by the copy-box2d script
+public/box2d3/
