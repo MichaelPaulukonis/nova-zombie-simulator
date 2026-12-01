@@ -263,7 +263,7 @@ new Q5(p => {
   }
 
   p.mousePressed = () => {
-    if (params.mode === gameMode.ATTRACT) {
+    if (params.mode === gameMode.ATTRACT || params.mode === gameMode.GAME_OVER) {
       startGame()
     }
   }
@@ -281,7 +281,7 @@ new Q5(p => {
         params.previousMode = params.mode
         params.mode = gameMode.HELP
       }
-    } else if (params.mode === gameMode.GAME_OVER) {
+    } else if (params.mode === gameMode.GAME_OVER && p.kb.presses('enter')) {
       startGame()
     }
   }
@@ -410,6 +410,9 @@ new Q5(p => {
       p.textAlign(p.CENTER)
       p.textFont(displayFont)
       p.text('Game Over', p.width / 2, p.height / 2)
+      p.textSize(20)
+      p.text('Click or press Enter to play again', p.width / 2, p.height / 2 + 50)
+      p.textFont(emojiFont)
       return
     }
     if (params.mode === gameMode.HELP) {
