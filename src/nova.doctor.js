@@ -9,7 +9,11 @@ export default class Doctor extends Mobile {
   }
 
   move (zombies) {
-    if (this.waiting) return
+    if (this.waiting) {
+      // kinematic sprites keep their last velocity; stop so the doctor rests
+      this.sprite.vel = { x: 0, y: 0 }
+      return
+    }
 
     super.move()
 
