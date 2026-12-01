@@ -140,6 +140,9 @@ new Q5(p => {
     if (sound.thing) {
       sound.thing.setVolume(1.0)
       sound.thing.loop = true
+      // play() adds a new source each call; stop the previous game's loop
+      // first or restarts stack overlapping copies of the track
+      sound.thing.stop()
       sound.thing.play()
     }
   }
