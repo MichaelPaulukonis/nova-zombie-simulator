@@ -441,7 +441,7 @@ new Q5(p => {
     }
 
     if (params.mode === gameMode.ATTRACT) {
-      displayTitleScreen(p)
+      displayTitleScreen(p, images.player.normal)
       return
     }
     if (params.mode === gameMode.PAUSED) {
@@ -482,9 +482,94 @@ new Q5(p => {
   }
 })
 
-function displayTitleScreen(ctx) {
+// Attract-mode demo: a standalone emoji animation of the player chasing and
+// converting humans. Deliberately not built from the real entity classes -
+// those create q5play sprites in the game groups, which would fire the
+// gameplay overlap callbacks and need cleanup on startGame().
+let demo = null
+
+function resetDemo (ctx) {
+  demo = {
+    player: { x: ctx.width / 2, y: ctx.height / 2 },
+    people: Array.from({ length: 8 }, () => ({
+      x: ctx.random(ctx.width),
+      y: ctx.random(ctx.height),
+      seed: ctx.random(1000),
+      zombie: false
+    })),
+    clearedAt: null
+  }
+}
+
+function stepToward (from, to, speed, ctx) {
+  const angle = ctx.atan2(to.y - from.y, to.x - from.x)
+  from.x += ctx.cos(angle) * speed
+  from.y += ctx.sin(angle) * speed
+}
+
+function nearest (from, list, ctx) {
+  let best = null
+  let bestDist = Infinity
+  for (const item of list) {
+    const d = ctx.dist(from.x, from.y, item.x, item.y)
+    if (d < bestDist) {
+      best = item
+      bestDist = d
+    }
+  }
+  return best
+}
+
+function drawAttractDemo (ctx, playerImg) {
+  if (!demo) resetDemo(ctx)
+  const t = ctx.frameCount * 0.01
+  const humans = demo.people.filter(person => !person.zombie)
+  const hunters = [demo.player, ...demo.people.filter(person => person.zombie)]
+
+  for (const person of demo.people) {
+    if (person.zombie) {
+      const target = nearest(person, humans, ctx)
+      if (target) stepToward(person, target, 1.2, ctx)
+    } else {
+      person.x += ctx.map(ctx.noise(person.seed, t), 0, 1, -1.5, 1.5)
+      person.y += ctx.map(ctx.noise(person.seed + 500, t), 0, 1, -1.5, 1.5)
+      if (ctx.dist(person.x, person.y, demo.player.x, demo.player.y) < 80) {
+        stepToward(person, demo.player, -1, ctx)
+      }
+      if (hunters.some(h => ctx.dist(person.x, person.y, h.x, h.y) < 14)) {
+        person.zombie = true
+      }
+    }
+    person.x = (person.x + ctx.width) % ctx.width
+    person.y = (person.y + ctx.height) % ctx.height
+  }
+
+  const target = nearest(demo.player, humans, ctx)
+  if (target) stepToward(demo.player, target, 2.2, ctx)
+
+  ctx.textAlign(ctx.CENTER, ctx.CENTER)
+  ctx.textFont(emojiFont)
+  ctx.textSize(22)
+  for (const person of demo.people) {
+    ctx.text(person.zombie ? '🤢' : '😃', person.x, person.y)
+  }
+  ctx.imageMode(ctx.CENTER)
+  ctx.image(playerImg, demo.player.x, demo.player.y, 24, 24)
+
+  // dim the demo so the title text stays readable
+  ctx.fill(0, 150)
+  ctx.rect(0, 0, ctx.width, ctx.height)
+
+  if (humans.length === 0) {
+    demo.clearedAt ??= ctx.millis()
+    if (ctx.millis() - demo.clearedAt > 1500) resetDemo(ctx)
+  }
+}
+
+function displayTitleScreen(ctx, playerImg) {
   ctx.background(0)
-  ctx.textAlign(ctx.CENTER)
+  drawAttractDemo(ctx, playerImg)
+  ctx.textAlign(ctx.CENTER, ctx.BASELINE)
   ctx.textFont(displayFont)
   ctx.textSize(40)
   ctx.textStyle(ctx.BOLD)
