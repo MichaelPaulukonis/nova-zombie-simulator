@@ -13,7 +13,9 @@ export default class Soldier extends Mobile {
   move (player, zombies) {
     super.move()
 
-    if (this.proximityTo(player) < 200) {
+    // ignore the player while it's invulnerable after a hit, otherwise
+    // soldiers pile on top of the respawned player until the timer ends
+    if (!player.invulnerable && this.proximityTo(player) < 200) {
       this.steerToward(player, 2)
     } else {
       for (let zombie of zombies.filter(z => !z.killed)) {
