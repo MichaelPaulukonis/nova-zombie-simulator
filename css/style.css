@@ -12,6 +12,10 @@ body {
 canvas {
   margin: auto;
   display: block;
+  /* shrink to fit narrow windows instead of overflowing both edges;
+     !important beats the inline height q5 sets on the canvas */
+  max-width: 100vw;
+  height: auto !important;
 }
 
 /* Container for canvas and button */
