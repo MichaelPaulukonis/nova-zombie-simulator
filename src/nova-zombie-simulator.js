@@ -381,7 +381,8 @@ new Q5(p => {
   const helpRules = [
     'Clear every human to finish the round',
     'Every 2nd round: +1 soldier, +2 humans',
-    'Zombies you make keep converting humans for you'
+    'Zombies you make keep converting humans for you',
+    "Soldiers can't see through a crowd - hide behind anyone"
   ]
 
   const helpKeys = [
