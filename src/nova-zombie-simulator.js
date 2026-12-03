@@ -58,6 +58,9 @@ new Q5(p => {
     ATTRACT: 'attract'
   }
 
+  // starting spawn counts; startGame() restores these for each new game
+  const baseLimits = { doctorLimit: 1, humanLimit: 12, soldierLimit: 2 }
+
   let params = {
     mode: gameMode.ATTRACT,
     previousMode: gameMode.ATTRACT,
@@ -73,9 +76,7 @@ new Q5(p => {
     doctors: null,
     soldiers: null,
     player: {},
-    doctorLimit: 1,
-    humanLimit: 12,
-    soldierLimit: 2,
+    ...baseLimits,
     humanList: [],
     zombieList: [],
     soldierList: [],
@@ -98,6 +99,14 @@ new Q5(p => {
     params.soldierList = []
     params.doctorList = []
 
+    // bump the round counter (and limits on even rounds) before spawning, so
+    // round 2, 4, 6... are the first to get the extra units
+    params.level++
+    if (params.level % 2 === 0) {
+      params.soldierLimit++
+      params.humanLimit += 2
+    }
+
     for (let i = 0; i < params.humanLimit; i++) {
       params.humanList.push(new Human(p, null, null, undefined, undefined, params.humans))
     }
@@ -106,11 +115,6 @@ new Q5(p => {
     }
     for (let i = 0; i < params.doctorLimit; i++) {
       params.doctorList.push(new Doctor(p, null, null, -2.5, 0.001, params.doctors))
-    }
-    params.level++
-    if (params.level % 2 === 0) {
-      params.soldierLimit++
-      params.humanLimit += 2
     }
   }
 
@@ -134,6 +138,7 @@ new Q5(p => {
   function startGame () {
     params.level = 0
     params.score = 0
+    Object.assign(params, baseLimits)
     resetLevel()
     if (params.player.sprite) {
       params.player.sprite.delete()

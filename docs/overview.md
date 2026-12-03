@@ -64,6 +64,6 @@ A transformation deletes the old sprite and creates the new entity at the same p
 - **Start**: click the canvas on the attract screen or press the Start button. After game over, click the canvas or press Enter to play again (the Start button also works at any time).
 - **Controls**: arrow keys move; `p` or space pauses; `h` toggles help over any mode.
 - **Round over**: no humans left. Bell, 1 second pause, then `resetLevel()` clears all groups and respawns humans, soldiers, and doctors (the player stays).
-- **Difficulty**: every even round adds one soldier and two humans.
+- **Difficulty**: every even round (2, 4, 6...) adds one soldier and two humans. A new game resets to the base counts.
 - **Game over**: lives reach 0. Click or Enter restarts; after 15 seconds idle it clears the board and returns to the title screen (attract demo).
 - **Audio**: bite, nom, gunshot, scream, heal, bell, and a looping background track.
