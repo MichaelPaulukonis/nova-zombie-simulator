@@ -36,12 +36,10 @@ new Q5(p => {
 
     sound.scream = p.loadSound('audio/64940__syna-max__wilhelm_scream.wav')
     sound.gunshot = p.loadSound('audio/128297__xenonn__layered-gunshot-7.wav')
-    sound.crunch = p.loadSound('audio/524609__clearwavsound__bone-crunch.wav')
     sound.thing = p.loadSound('audio/425941__jarethorin__loopy-thing.wav')
     sound.heal = p.loadSound('audio/578581__nomiqbomi__tremolo-strings-2.mp3')
     sound.nomnom = p.loadSound('audio/543386__thedragonsspark__nom-noise.wav')
     sound.bite = p.loadSound('audio/353067__jofae__bite-cartoon-style.mp3')
-    sound.nom = p.loadSound('audio/nom.smaller.mp3')
     sound.bell = p.loadSound('audio/taco-bell-bong-sfx-120135.mp3')
   }
 

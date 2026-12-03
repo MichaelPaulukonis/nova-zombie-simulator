@@ -55,7 +55,6 @@ Open bugs and tasks are tracked in beads (`bd ready`). Bigger ideas:
 - soldiers shoot bullets, not kill-on-contact (see [docs/plans/02.soldier-bullet-system.md](./docs/plans/02.soldier-bullet-system.md))
 - extra lives, mechanical tweaks
 - power-packs that give temporary invulnerability
-- better help screen: keys, invulnerability after a hit, doctors resting after a heal
 - more visual feedback: sleeping doctors, bullets
 - dark playfield instead of light?
   - I like the title screen better than the playscreen hah hah hah
@@ -74,8 +73,6 @@ Bone Crunch by Clearwavsound -- https://freesound.org/s/524609/ -- License: Attr
 wilhelm_scream.wav by Syna-Max -- https://freesound.org/s/64940/ -- License: Attribution NonCommercial 4.0
 
 Layered Gunshot 7.wav by Xenonn -- https://freesound.org/s/128297/ -- License: Creative Commons 0
-
-Carpenter meets Tron Seq (120 BPM).wav by Xinematix -- https://freesound.org/s/262442/ -- License: Attribution 4.0
 
 Loopy Thing.wav by jarethorin -- https://freesound.org/s/425941/ -- License: Creative Commons 0
 
