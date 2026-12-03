@@ -37,6 +37,8 @@ AI zombie. Avoids nearby soldiers and doctors (< 50px), chases humans within 100
 
 Chases the nearest visible target within 200px among living zombies and the player (the player is skipped while invulnerable). Line of sight is a q5play raycast (`canSee()`); every entity group blocks it - zombies (tombstones included), humans, doctors, and other soldiers. The player never blocks. No visible target means plain wander. "Shooting" is contact: overlap kills a zombie or costs the player a life.
 
+Dev builds only (`import.meta.env.DEV`, i.e. `npm run dev`): `l` toggles `params.debugSight`, and each soldier then calls `drawSight()` after moving - a faint 200px range circle, a green line to the target it is chasing, and red lines to closer candidates whose line of sight was blocked. The key toggles in any mode, but the overlay only draws in `PLAYING` (`playloop()` is the only caller); the flag persists across games and is deliberately left out of the in-game help.
+
 ### `src/nova.doctor.js`
 
 Chases living zombies within 100px. On contact, heals the zombie back into a human, then waits 3 seconds before moving again.

@@ -18,6 +18,8 @@ npm run deploy    # bumps version (scripts/bump-version.js), builds with DEPLOY_
 
 No lint and no test suite. Don't assume Vitest/Playwright/Standard exist until actually set up. Verify changes by running the game.
 
+Dev-only debug key: in `npm run dev` builds, `l` toggles the soldier line-of-sight overlay (`params.debugSight`, see `docs/overview.md`).
+
 ## Architecture
 
 Single q5 sketch, `new Q5(p => {...})` instance mode, entry `src/nova-zombie-simulator.js`. Everything else is entity classes imported into that one file - no engine layer, no entity registry. `import 'q5'` then `import 'q5play'` at the top; keep that order.
