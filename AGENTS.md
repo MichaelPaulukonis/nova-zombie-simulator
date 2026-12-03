@@ -48,7 +48,7 @@ Single q5 sketch, `new Q5(p => {...})` instance mode, entry `src/nova-zombie-sim
 ## Docs
 
 - `docs/overview.md` - architecture/feature reference; keep in sync with real structure.
-- `docs/plans/NN.semantic-name.md` - design/refactor plans: two-digit prefix, dot, kebab-case. When a plan changes mid-implementation, append reasoning to the same file; don't rewrite history.
+- `docs/plans/NN.semantic-name.md` - design/refactor plans: two-digit prefix, dot, kebab-case. When a plan changes mid-implementation, append reasoning to the same file; don't rewrite history. A spec and its implementation plan share one NN with `.spec` / `.plan` suffixes (e.g. `07.auto-versioning.spec.md`, `07.auto-versioning.plan.md`). Superpowers skills default to `docs/superpowers/` - save their output here instead.
 - Module-specific AI-context docs (if added) go in `docs/src/`, mirroring `src/`.
 
 ## Start of Session
