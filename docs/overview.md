@@ -2,7 +2,7 @@
 
 ## Project Description
 
-Browser game where the player is a zombie. Bite humans to turn them into zombies; clear every human to finish the round. Soldiers shoot zombies (and the player), doctors heal zombies back into humans. Each round adds more humans and soldiers.
+Browser game where the player is a zombie. Bite humans to turn them into zombies; clear every human to finish the round. Soldiers kill zombies (and cost the player a life) on contact, doctors heal zombies back into humans. Each round adds more humans and soldiers.
 
 ## Stack
 
@@ -35,7 +35,7 @@ AI zombie. Avoids nearby soldiers and doctors (< 50px), chases humans within 100
 
 ### `src/nova.soldier.js`
 
-Chases the player within 200px, otherwise the first living zombie within 200px. "Shooting" is contact: overlap kills a zombie or costs the player a life.
+Chases the nearest visible target within 200px among living zombies and the player (the player is skipped while invulnerable). Line of sight is a q5play raycast (`canSee()`); every entity group blocks it - zombies (tombstones included), humans, doctors, and other soldiers. The player never blocks. No visible target means plain wander. "Shooting" is contact: overlap kills a zombie or costs the player a life.
 
 ### `src/nova.doctor.js`
 
