@@ -47,7 +47,7 @@ Page shell and styling. The canvas and Start button sit in a `#game-container` d
 
 ## Interactions
 
-All registered once as group-level `overlaps()` callbacks:
+All are q5play `overlaps()` callbacks. The three non-player rows are group-vs-group, registered once in `setup`. The two player rows are sprite-vs-group (`player.sprite.overlaps(group, cb)`), re-registered in each `startGame()` on the freshly created player sprite:
 
 | Overlap | Result |
 | --- | --- |

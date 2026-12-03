@@ -26,7 +26,7 @@ Single q5 sketch, `new Q5(p => {...})` instance mode, entry `src/nova-zombie-sim
 
 **State**: all mutable game state lives in one `params` object inside the sketch closure - score, level, lives, limits, a q5play `Group` per entity type (`humans`/`zombies`/`doctors`/`soldiers`), and parallel entity arrays (`humanList`/`zombieList`/...). Groups drive collision; lists hold the entity objects. `findBySprite(list, sprite)` maps a sprite back to its entity.
 
-**Collisions**: group-level `overlaps(groupA, groupB, cb)` callbacks registered once (groups in setup, player's in `startGame()`). No nested-loop distance checks.
+**Collisions**: `overlaps()` callbacks, no nested-loop distance checks. Group-vs-group (`groupA.overlaps(groupB, cb)`) are registered once in setup. The player's are sprite-vs-group (`player.sprite.overlaps(group, cb)`), re-registered in every `startGame()` on the new player sprite (the old sprite, and its callbacks, is deleted).
 
 **Transformation, not state flags**: human to zombie, zombie healed to human, etc. = delete old sprite, `new` the other class at same x/y in the other group, splice old list, push new list.
 
