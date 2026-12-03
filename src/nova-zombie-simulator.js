@@ -65,6 +65,7 @@ new Q5(p => {
     debugSight: false,
     pauseSnapshot: null,
     pauseRequested: false,
+    gameId: 0, // bumped by startGame(); lets async continuations detect a restart
     gameOverAt: 0,
     score: 0,
     level: 0,
@@ -134,6 +135,7 @@ new Q5(p => {
   }
 
   function startGame () {
+    params.gameId++
     params.level = 0
     params.score = 0
     Object.assign(params, baseLimits)
@@ -226,7 +228,10 @@ new Q5(p => {
     if (params.humanList.length === 0) {
       setMode(gameMode.ROUND_OVER)
       sound.bell.play()
+      const gameId = params.gameId
       await sleep(1000)
+      // startGame() during the pause already reset the board; don't advance it
+      if (params.gameId !== gameId) return
       resetLevel()
       // help opened during the round-over pause: stay in help, resume into
       // the new round when it closes
